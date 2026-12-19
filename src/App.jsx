@@ -1,8 +1,16 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 
 // Replace this with the dealership WhatsApp number, using country code without + or spaces.
 const WHATSAPP_NUMBER = '2347072859998'
+const FALLBACK_CAR_IMAGE = 'https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?auto=format&fit=crop&w=1200&q=88'
+
+const handleImageError = (event) => {
+  if (event.currentTarget.src !== FALLBACK_CAR_IMAGE) {
+    event.currentTarget.onerror = null
+    event.currentTarget.src = FALLBACK_CAR_IMAGE
+  }
+}
 
 const ArrowRight = () => <span aria-hidden="true">→</span>
 const Heart = () => <span aria-hidden="true">♡</span>
@@ -97,9 +105,77 @@ const vehicles = [
   { id: 10, brand: 'Lamborghini', name: 'Urus', type: 'Luxury SUV', year: 2024, price: 465000000, mileage: '3,800 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'Used', image: 'https://images.unsplash.com/photo-1519245659620-e859806a8d3b?auto=format&fit=crop&w=1200&q=88' },
   { id: 11, brand: 'Mercedes-Benz', name: 'S-Class 580', type: 'Executive Sedan', year: 2025, price: 235000000, mileage: '1,900 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'New', image: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=88' },
   { id: 12, brand: 'Toyota', name: 'Camry XLE', type: 'Affordable', year: 2024, price: 62000000, mileage: '18,400 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'Used', image: 'https://images.unsplash.com/photo-1623869675782-bcb39d410d4d?auto=format&fit=crop&w=1200&q=88' },
+  { id: 13, brand: 'Rolls-Royce', name: 'Ghost', type: 'Ultra Luxury', year: 2025, price: 548000000, mileage: '1,400 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'New', engine: '6.75L V12', image: 'https://images.unsplash.com/photo-1631288649196-f0d51c0a1dce?auto=format&fit=crop&w=1200&q=88' },
+  { id: 14, brand: 'Rolls-Royce', name: 'Spectre', type: 'Ultra Luxury', year: 2025, price: 715000000, mileage: 'New', fuel: 'Electric', transmission: 'Automatic', condition: 'New', engine: 'Dual Motor Electric', image: 'https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&w=1200&q=88' },
+  { id: 15, brand: 'Mercedes-Benz', name: 'GLS 600 Maybach', type: 'Luxury SUV', year: 2025, price: 442000000, mileage: '2,200 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'New', engine: '4.0L V8', image: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=88' },
+  { id: 16, brand: 'Mercedes-Benz', name: 'GLE 450', type: 'Luxury SUV', year: 2024, price: 168000000, mileage: '7,600 km', fuel: 'Hybrid', transmission: 'Automatic', condition: 'Used', engine: '3.0L Turbo', image: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=88' },
+  { id: 17, brand: 'Bentley', name: 'Bentayga', type: 'Luxury SUV', year: 2025, price: 398000000, mileage: '3,100 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'New', engine: '4.0L V8', image: 'https://images.unsplash.com/photo-1520050206274-a1ae44613e6d?auto=format&fit=crop&w=1200&q=88' },
+  { id: 18, brand: 'Bentley', name: 'Flying Spur', type: 'Executive Sedan', year: 2024, price: 385000000, mileage: '6,900 km', fuel: 'Hybrid', transmission: 'Automatic', condition: 'Used', engine: '2.9L V6 Hybrid', image: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1200&q=88' },
+  { id: 19, brand: 'Ferrari', name: 'SF90 Stradale', type: 'Supercars', year: 2025, price: 728000000, mileage: '700 km', fuel: 'Hybrid', transmission: 'Automatic', condition: 'New', engine: '4.0L V8 Hybrid', image: 'https://images.unsplash.com/photo-1592198084033-aade902d1aae?auto=format&fit=crop&w=1200&q=88' },
+  { id: 20, brand: 'Ferrari', name: 'Purosangue', type: 'Luxury SUV', year: 2025, price: 665000000, mileage: '1,100 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'New', engine: '6.5L V12', image: 'https://images.unsplash.com/photo-1594502184342-2e12f877aa73?auto=format&fit=crop&w=1200&q=88' },
+  { id: 21, brand: 'Lamborghini', name: 'Huracán EVO', type: 'Supercars', year: 2024, price: 498000000, mileage: '4,200 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'Used', engine: '5.2L V10', image: 'https://images.unsplash.com/photo-1519245659620-e859806a8d3b?auto=format&fit=crop&w=1200&q=88' },
+  { id: 22, brand: 'Lamborghini', name: 'Revuelto', type: 'Supercars', year: 2025, price: 798000000, mileage: '450 km', fuel: 'Hybrid', transmission: 'Automatic', condition: 'New', engine: '6.5L V12 Hybrid', image: 'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=1200&q=88' },
+  { id: 23, brand: 'Range Rover', name: 'Vogue', type: 'Luxury SUV', year: 2025, price: 315000000, mileage: '1,800 km', fuel: 'Hybrid', transmission: 'Automatic', condition: 'New', engine: '3.0L Turbo', image: 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1200&q=88' },
+  { id: 24, brand: 'Range Rover', name: 'Sport', type: 'Luxury SUV', year: 2024, price: 248000000, mileage: '8,300 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'Used', engine: '3.0L V6', image: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=88' },
+  { id: 25, brand: 'Porsche', name: 'Cayenne GTS', type: 'Luxury SUV', year: 2025, price: 228000000, mileage: '2,900 km', fuel: 'Petrol', transmission: 'PDK', condition: 'New', engine: '4.0L V8', image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=88' },
+  { id: 26, brand: 'Porsche', name: 'Panamera Turbo', type: 'Executive Sedan', year: 2024, price: 272000000, mileage: '5,700 km', fuel: 'Petrol', transmission: 'PDK', condition: 'Used', engine: '4.0L V8', image: 'https://images.unsplash.com/photo-1504215680853-026ed2a45def?auto=format&fit=crop&w=1200&q=88' },
+  { id: 27, brand: 'BMW', name: 'X7 M60i', type: 'Luxury SUV', year: 2025, price: 248000000, mileage: '1,600 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'New', engine: '4.4L V8', image: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=88' },
+  { id: 28, brand: 'BMW', name: '760i M Sport', type: 'Executive Sedan', year: 2025, price: 288000000, mileage: '2,100 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'New', engine: '4.4L V8', image: 'https://images.unsplash.com/photo-1556189250-72ba954cfc2b?auto=format&fit=crop&w=1200&q=88' },
+  { id: 29, brand: 'Lexus', name: 'LX 600', type: 'Luxury SUV', year: 2025, price: 278000000, mileage: '2,500 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'New', engine: '3.5L Twin-Turbo V6', image: 'https://images.unsplash.com/photo-1580274455191-1c62238fa333?auto=format&fit=crop&w=1200&q=88' },
+  { id: 30, brand: 'Lexus', name: 'ES 350', type: 'Executive Sedan', year: 2024, price: 105000000, mileage: '11,200 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'Used', engine: '3.5L V6', image: 'https://images.unsplash.com/photo-1625232778985-5fbb4ce7be3d?auto=format&fit=crop&w=1200&q=88' },
+  { id: 31, brand: 'Toyota', name: 'Corolla Altis', type: 'Affordable', year: 2024, price: 48000000, mileage: '16,800 km', fuel: 'Petrol', transmission: 'Automatic', condition: 'Used', engine: '1.8L', image: 'https://images.unsplash.com/photo-1623869675782-bcb39d410d4d?auto=format&fit=crop&w=1200&q=88' },
+  { id: 32, brand: 'Honda', name: 'Accord Hybrid', type: 'Affordable', year: 2025, price: 76000000, mileage: 'New', fuel: 'Hybrid', transmission: 'Automatic', condition: 'New', engine: '2.0L Hybrid', image: 'https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=1200&q=88' },
 ]
 
 const formatPrice = (price) => `₦${(price / 1000000).toFixed(price % 1000000 ? 1 : 0)}M`
+
+function Reveal({ children, className = '', delay = 0 }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        node.classList.add('revealed')
+        observer.disconnect()
+      }
+    }, { threshold: 0.14 })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+  return <div ref={ref} className={`reveal ${className}`} style={{ '--reveal-delay': `${delay}s` }}>{children}</div>
+}
+
+function CountUp({ value, prefix = '', suffix = '' }) {
+  const [count, setCount] = useState(0)
+  const ref = useRef(null)
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      if (reduceMotion) {
+        setCount(value)
+      } else {
+        const start = performance.now()
+        const duration = 900
+        const tick = (now) => {
+          const progress = Math.min((now - start) / duration, 1)
+          setCount(Math.round(value * (1 - Math.pow(1 - progress, 3))))
+          if (progress < 1) requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      }
+      observer.disconnect()
+    }, { threshold: 0.4 })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [value, reduceMotion])
+
+  return <strong ref={ref}>{prefix}{count.toLocaleString('en-NG')}{suffix}</strong>
+}
 
 function App() {
   const [activeType, setActiveType] = useState('All')
@@ -114,9 +190,24 @@ function App() {
   const [sortBy, setSortBy] = useState('featured')
   const [showFilters, setShowFilters] = useState(false)
   const [accountView, setAccountView] = useState(null)
+  const [introVisible, setIntroVisible] = useState(() => sessionStorage.getItem('maison-intro-seen') !== 'yes')
+  const [topbarScrolled, setTopbarScrolled] = useState(false)
   const estimatedPrice = 385000000
   const financedAmount = estimatedPrice * (1 - deposit / 100)
   const estimatedRepayment = Math.round(financedAmount / term)
+
+  useEffect(() => {
+    const introTimer = window.setTimeout(() => {
+      sessionStorage.setItem('maison-intro-seen', 'yes')
+      setIntroVisible(false)
+    }, 2800)
+    const handleScroll = () => setTopbarScrolled(window.scrollY > 24)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => {
+      window.clearTimeout(introTimer)
+      window.removeEventListener('scroll', handleScroll)
+    }
+  }, [])
 
   const filtered = useMemo(() => {
     const result = vehicles.filter((vehicle) => {
@@ -144,7 +235,17 @@ function App() {
 
   return (
     <div className="site-shell">
-      <header className="topbar">
+      {introVisible && (
+        <div className="intro-screen">
+          <button className="intro-skip" onClick={() => { sessionStorage.setItem('maison-intro-seen', 'yes'); setIntroVisible(false) }}>Skip</button>
+          <div className="intro-brand">
+            <span className="intro-mark">MR</span>
+            <h2>MAISON ROYALE</h2>
+            <p>DRIVE BEYOND ORDINARY.</p>
+          </div>
+        </div>
+      )}
+      <header className={topbarScrolled ? 'topbar scrolled' : 'topbar'}>
         <a className="brand" href="#top" aria-label="Maison Royale home">
           <span className="brand-mark">MR</span>
           <span className="brand-name">MAISON <b>ROYALE</b></span>
@@ -176,6 +277,7 @@ function App() {
             className="hero-image"
             src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?auto=format&fit=crop&w=2200&q=90"
             alt="Luxury performance vehicle on a modern road"
+            onError={handleImageError}
           />
           <div className="hero-shade" />
           <div className="hero-content">
@@ -239,7 +341,7 @@ function App() {
             {filtered.map((vehicle) => (
               <article className="vehicle-card" key={vehicle.id}>
                 <div className="vehicle-image-wrap">
-                  <img src={vehicle.image} alt={`${vehicle.brand} ${vehicle.name}`} />
+                  <img src={vehicle.image} alt={`${vehicle.brand} ${vehicle.name}`} onError={handleImageError} />
                   <span className="vehicle-year">{vehicle.year}</span>
                   <button
                     className={favorites.has(vehicle.id) ? 'heart-button saved' : 'heart-button'}
@@ -255,6 +357,7 @@ function App() {
                     <span><Fuel size={14} /> {vehicle.fuel}</span>
                     <span><Settings2 size={14} /> {vehicle.transmission}</span>
                   </div>
+                  {vehicle.engine && <p className="vehicle-engine">{vehicle.engine}</p>}
                   <div className="vehicle-footer">
                     <strong>{formatPrice(vehicle.price)}</strong>
                     <button onClick={() => setSelected(vehicle)} aria-label={`View ${vehicle.name}`}><ArrowRight size={17} /></button>
@@ -273,7 +376,7 @@ function App() {
             <a className="outline-button" href="#inventory">View all collections <ArrowRight size={16} /></a>
           </div>
           <div className="collection-image">
-            <img src="https://images.unsplash.com/photo-1504215680853-026ed2a45def?auto=format&fit=crop&w=1200&q=88" alt="Premium luxury vehicle interior" />
+            <img src="https://images.unsplash.com/photo-1504215680853-026ed2a45def?auto=format&fit=crop&w=1200&q=88" alt="Premium luxury vehicle interior" onError={handleImageError} />
           </div>
         </section>
 
@@ -345,7 +448,7 @@ function App() {
         <div className="modal-backdrop" onClick={() => setSelected(null)}>
           <div className="vehicle-modal" onClick={(event) => event.stopPropagation()}>
             <button className="modal-close" onClick={() => setSelected(null)} aria-label="Close"><X size={20} /></button>
-            <img src={selected.image} alt={`${selected.brand} ${selected.name}`} />
+            <img src={selected.image} alt={`${selected.brand} ${selected.name}`} onError={handleImageError} />
             <div className="modal-content">
               <p className="vehicle-brand">{selected.brand}</p>
               <h2>{selected.name}</h2>
@@ -354,6 +457,7 @@ function App() {
                 <span><b>{selected.year}</b>Year</span>
                 <span><b>{selected.mileage}</b>Mileage</span>
                 <span><b>{selected.fuel}</b>Fuel</span>
+                {selected.engine && <span><b>{selected.engine}</b>Engine</span>}
               </div>
               <div className="modal-actions">
                 <button className="primary-button" onClick={() => { setSelected(null); document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }) }}>Make an enquiry <ArrowRight size={17} /></button>
@@ -393,7 +497,7 @@ function App() {
               <div className="account-dashboard"><p className="eyebrow dark"><span /> Client dashboard</p><h2>My Maison Royale</h2><div className="dashboard-grid"><div><strong>{favorites.size}</strong><span>Saved vehicles</span></div><div><strong>0</strong><span>Active enquiries</span></div><div><strong>0</strong><span>Appointments</span></div></div><button className="primary-button" onClick={() => setAccountView(null)}>Explore collection <ArrowRight size={17} /></button></div>
             )}
             {accountView === 'favorites' && (
-              <div className="account-dashboard"><p className="eyebrow dark"><span /> Saved collection</p><h2>Favourite vehicles</h2>{favorites.size === 0 ? <p>You have not saved any vehicles yet.</p> : <div className="saved-list">{vehicles.filter((vehicle) => favorites.has(vehicle.id)).map((vehicle) => <button key={vehicle.id} onClick={() => { setAccountView(null); setSelected(vehicle) }}><img src={vehicle.image} alt="" /><span><b>{vehicle.brand} {vehicle.name}</b><small>{formatPrice(vehicle.price)}</small></span></button>)}</div>} </div>
+              <div className="account-dashboard"><p className="eyebrow dark"><span /> Saved collection</p><h2>Favourite vehicles</h2>{favorites.size === 0 ? <p>You have not saved any vehicles yet.</p> : <div className="saved-list">{vehicles.filter((vehicle) => favorites.has(vehicle.id)).map((vehicle) => <button key={vehicle.id} onClick={() => { setAccountView(null); setSelected(vehicle) }}><img src={vehicle.image} alt="" onError={handleImageError} /><span><b>{vehicle.brand} {vehicle.name}</b><small>{formatPrice(vehicle.price)}</small></span></button>)}</div>} </div>
             )}
             {accountView === 'admin' && (
               <div className="admin-dashboard"><div className="admin-heading"><div><p className="eyebrow dark"><span /> Secure prototype</p><h2>Administration</h2></div><span>{vehicles.length} listings</span></div><div className="admin-metrics"><div><strong>{vehicles.length}</strong><span>Total vehicles</span></div><div><strong>{vehicles.filter((vehicle) => vehicle.condition === 'New').length}</strong><span>New arrivals</span></div><div><strong>0</strong><span>Open enquiries</span></div></div><form className="admin-form" onSubmit={(event) => { event.preventDefault(); alert('Prototype only: connect Supabase to add this vehicle.'); }}><h3>Add a vehicle</h3><div className="form-grid"><label>Brand<input required placeholder="Rolls-Royce" /></label><label>Model<input required placeholder="Ghost" /></label><label>Price (₦)<input type="number" required placeholder="350000000" /></label><label>Status<select><option>Available</option><option>Sold</option></select></label></div><button className="primary-button" type="submit">Add vehicle <ArrowRight size={17} /></button></form></div>
